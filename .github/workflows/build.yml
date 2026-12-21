@@ -95,7 +95,32 @@ jobs:
           path: |
             adp-tool/BuildWin/Release/adp-tool.exe
             adp-tool/BuildWin/Release/adp-cli.exe
-  
+
+  build-adp-tool-macos:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: 'true'
+
+      - name: Install dependencies
+        run: brew install pkgconf
+
+      - name: Build project
+        run: |
+          cmake -S adp-tool -B adp-tool/BuildMac -DCMAKE_BUILD_TYPE=Release
+          cmake --build adp-tool/BuildMac
+
+      - name: Archive artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Build macOS
+          path: |
+            adp-tool/BuildMac/adp-tool
+            adp-tool/BuildMac/adp-cli
+
             
 
 
