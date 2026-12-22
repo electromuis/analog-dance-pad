@@ -78,6 +78,12 @@ bool Application::Init(const char* title)
 	
 #ifdef __EMSCRIPTEN__
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+#elif defined(__APPLE__)
+	// macOS only supports GL 3.2+ as a forward-compatible core profile
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
+	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #else
 	const char* glsl_version = "#version 130";
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -136,7 +142,10 @@ bool Application::Init(const char* title)
 	icons[0].pixels = stbi_load_from_memory(Icon16, sizeof(Icon16), &icons[0].width, &icons[0].height, nullptr, 4);
 	icons[1].pixels = stbi_load_from_memory(Icon32, sizeof(Icon32), &icons[1].width, &icons[1].height, nullptr, 4);
 	icons[2].pixels = stbi_load_from_memory(Icon64, sizeof(Icon64), &icons[2].width, &icons[2].height, nullptr, 4);
+#ifndef __APPLE__
+	// Not supported on macOS
 	glfwSetWindowIcon(m_WindowHandle, 3, icons);
+#endif
 
 	 m_Icon64 = std::make_unique<Image>(
 	 	icons[2].width,

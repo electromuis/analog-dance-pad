@@ -215,9 +215,9 @@ bool Reporter::Get(PadConfigurationReport& report)
 bool Reporter::Get(NameReport& report)
 {
 	if(emulator) {
-		const char* name = "ADP Emulator";
-		memcpy(&report.name, name, sizeof(name));
-		report.size = sizeof(name);
+		const char name[] = "ADP Emulator";
+		memcpy(&report.name, name, sizeof(name) - 1);
+		report.size = sizeof(name) - 1;
 		
 		return true;
 	}

@@ -1465,6 +1465,7 @@ bool Device::SetReleaseMode(ReleaseMode mode)
 	if(device) {
 		return device->SetReleaseMode(mode);
 	}
+	return false;
 }
 
 void Device::SendDeviceReset()

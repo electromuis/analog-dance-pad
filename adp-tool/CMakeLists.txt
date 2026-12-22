@@ -29,6 +29,25 @@ if(ADP_STATIC)
 	endif()
 endif()
 
+if(APPLE AND NOT EMSCRIPTEN)
+	# CMAKE_OSX_ARCHITECTURES is empty by default, so vcpkg can't detect the triplet
+	if(CMAKE_OSX_ARCHITECTURES)
+		list(GET CMAKE_OSX_ARCHITECTURES 0 ADP_OSX_ARCH)
+	else()
+		set(ADP_OSX_ARCH "${CMAKE_HOST_SYSTEM_PROCESSOR}")
+	endif()
+	if(ADP_OSX_ARCH STREQUAL "arm64")
+		set(VCPKG_TARGET_TRIPLET "arm64-osx" CACHE STRING "Triplet")
+	else()
+		set(VCPKG_TARGET_TRIPLET "x64-osx" CACHE STRING "Triplet")
+	endif()
+endif()
+
+# The pinned vcpkg ports predate CMake 4, which rejects cmake_minimum_required < 3.5
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.0 AND NOT DEFINED ENV{CMAKE_POLICY_VERSION_MINIMUM})
+	set(ENV{CMAKE_POLICY_VERSION_MINIMUM} 3.5)
+endif()
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake")
 
 if(EMSCRIPTEN)
@@ -104,6 +123,10 @@ endif()
 
 if(WIN32)
 	list(APPEND ADP_COMMON_LIBS setupapi mswsock ws2_32)
+elseif(APPLE)
+	# Needed by hidapi and serial
+	list(APPEND ADP_COMMON_LIBS "-framework IOKit" "-framework CoreFoundation" "-framework AppKit")
+	add_compile_definitions(GL_SILENCE_DEPRECATION)
 elseif(ADP_LINUX)
 	list(APPEND ADP_COMMON_LIBS udev)
 endif()
