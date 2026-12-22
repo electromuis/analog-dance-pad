@@ -43,6 +43,11 @@ if(APPLE AND NOT EMSCRIPTEN)
 	endif()
 endif()
 
+# The pinned vcpkg ports predate CMake 4, which rejects cmake_minimum_required < 3.5
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.0 AND NOT DEFINED ENV{CMAKE_POLICY_VERSION_MINIMUM})
+	set(ENV{CMAKE_POLICY_VERSION_MINIMUM} 3.5)
+endif()
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake")
 
 if(EMSCRIPTEN)
